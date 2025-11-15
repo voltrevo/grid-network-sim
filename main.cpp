@@ -1,9 +1,12 @@
 #include <iostream>
 #include <random>
 #include <vector>
+#include <map>
+#include <fstream>
 
 struct Particle;
 int rand(int low, int high);
+void write_ppm(const char* filename, const std::vector<int>& data, int width, int height);
 
 const int width = 960;
 const int height = 540;
@@ -101,17 +104,31 @@ struct Particle {
 int main() {
     auto g = Grid();
 
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < 10000; i++) {
         auto p = Particle::spawn();
 
         while (!p.arrived()) {
-            p.print(std::cout);
             p.step(g);
         }
     }
+
+    write_ppm("output.ppm", g.data, width, height);
 }
 
 int rand(int low, int high) {
     std::uniform_int_distribution<> dist(low, high + 1);
     return dist(rng);
+}
+
+void write_ppm(const char* filename, const std::vector<int>& data, int width, int height) {
+    std::ofstream ppm(filename, std::ios::binary);
+    ppm << "P6\n" << width << " " << height << "\n255\n";
+    
+    for (int val : data) {
+        unsigned char c = static_cast<unsigned char>(std::min(val, 255));
+        ppm << c << c << c;  // RGB grayscale
+    }
+    
+    ppm.close();
+    std::cout << "Image written to " << filename << std::endl;
 }
